@@ -104,30 +104,30 @@ function openImage(event) {
     return;
   }
 
-  const content = document.createElement('figure');
-  content.className = 'lightbox-content';
-  content.tabIndex = -1;
-  content.setAttribute('role', 'dialog');
-  content.setAttribute('aria-modal', 'true');
-  content.setAttribute('aria-label', preview.alt);
+  const modal = basicLightbox.create(
+    `<figure class="lightbox-content" tabindex="-1">
+      <img class="lightbox-image" />
+      <figcaption class="lightbox-caption"></figcaption>
+    </figure>`,
+    {
+      className: 'gallery-lightbox',
+      onClose: () => {
+        document.removeEventListener('keydown', closeWithEscape);
+        link.focus();
+      },
+    }
+  );
 
-  const image = document.createElement('img');
-  image.className = 'lightbox-image';
+  const dialog = modal.element().querySelector('.basicLightbox__placeholder');
+  const content = dialog.querySelector('.lightbox-content');
+  const image = content.querySelector('.lightbox-image');
+  const caption = content.querySelector('.lightbox-caption');
+
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', preview.alt);
   image.src = preview.dataset.source;
   image.alt = preview.alt;
-
-  const caption = document.createElement('figcaption');
-  caption.className = 'lightbox-caption';
   caption.textContent = preview.alt;
-  content.append(image, caption);
-
-  const modal = basicLightbox.create(content, {
-    className: 'gallery-lightbox',
-    onClose: () => {
-      document.removeEventListener('keydown', closeWithEscape);
-      link.focus();
-    },
-  });
 
   function closeWithEscape(keyEvent) {
     if (keyEvent.key === 'Escape') {
